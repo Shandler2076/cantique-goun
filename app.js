@@ -3,6 +3,7 @@ const L = window.LIVRE, C = L.chants, APP = window.Android;
 const $ = s => document.querySelector(s), vue = $('#vue');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const image = n => (window.IMAGES && window.IMAGES[n]) || 'img/' + n;
+document.documentElement.style.setProperty('--portrait', `url("${new URL(image('portrait.webp'), document.baseURI).href}")`);
 const parId = {}, parFE = {};
 C.forEach((c, i) => { c.i = i; parId[c.id] = c; if (c.fe) parFE[c.fe] = parFE[c.fe] || c; });
 
@@ -63,6 +64,7 @@ function accueil() {
     const on = !!norme(cherche);
     $('#cadran').hidden = on; $('#res').hidden = !on;
     $('.accueil').style.minHeight = on ? '0' : '';
+    document.body.classList.toggle('acc', !on);
     if (on) $('#res').innerHTML = resultats();
   };
   lierChamp(maj); cadran(); maj();
@@ -186,7 +188,7 @@ function projeter(c) {
 }
 function page() {
   const x = pages[pg], P = $('#proj');
-  P.innerHTML = `<div class="haut"><span>${esc(nom(courant))} · ${pg + 1} / ${pages.length}</span><button data-a="finproj" aria-label="Fermer la projection">${I.x}</button></div><div class="page"><div>${x.c ? '<strong>Obẹ́jì</strong>' : x.n ? `<strong>${x.n}</strong>` : ''}${x.l.map(l => `<p>${esc(l)}</p>`).join('')}</div></div><div class="bas"><button data-a="pgav" ${pg ? '' : 'disabled'}>‹ Précédent</button><button data-a="pgap" ${pg < pages.length - 1 ? '' : 'disabled'}>Suivant ›</button></div>`;
+  P.innerHTML = `<div class="haut"><span>${esc(nom(courant))} · ${pg + 1} / ${pages.length}</span><button data-a="finproj" aria-label="Fermer la projection">${I.x}</button></div><div class="page"><div>${x.c ? '<strong>Obẹ́jì</strong>' : x.n ? `<strong>${x.n}</strong>` : ''}${x.l.map(l => `<p>${esc(l)}</p>`).join('')}</div></div><div class="bas"><button data-a="pgav" ${pg ? '' : 'disabled'}>‹ Précédent</button><span class="signe">Shandler 2076</span><button data-a="pgap" ${pg < pages.length - 1 ? '' : 'disabled'}>Suivant ›</button></div>`;
   const z = P.querySelector('.page'), d = z.firstChild; let bas = 16, haut = 96;
   while (haut - bas > 1) { const m = (bas + haut) >> 1; d.style.fontSize = m + 'px'; const pl = [...d.querySelectorAll('p')].filter(p => p.offsetHeight > m * 1.3 * 1.5).length; if (d.offsetHeight <= z.clientHeight - 8 && d.scrollWidth <= z.clientWidth && (pl === 0 || m <= 26)) bas = m; else haut = m; }
   d.style.fontSize = bas + 'px';
@@ -266,7 +268,7 @@ function route() {
   const retour = pile.length > 1 && pile[pile.length - 2] === h;
   if (remplace) pile[pile.length - 1] = h; else if (retour) pile.pop(); else if (pile[pile.length - 1] !== h) pile.push(h);
   remplace = false; profondeur = pile.length - 1;
-  courant = null; let onglet = h;
+  courant = null; document.body.classList.remove('acc'); let onglet = h;
   const pr = L.prieres.find(p => p.id === h);
   if (parId[h]) { chant(parId[h]); onglet = 'chants'; }
   else if (pr) { priere(pr); onglet = 'livre'; }
