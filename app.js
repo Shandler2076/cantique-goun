@@ -58,6 +58,11 @@ function lierChamp(apres) {
 }
 
 /* --- écrans --- */
+function bienvenue() {
+  const p = L.page;
+  vue.innerHTML = `<div class="bv"><div class="bv-haut"><img src="${image('logo.webp')}" alt="Logo : deux anges à la trompette et un triangle, « Et ils furent tous remplis de l’Esprit Saint, Actes 2:4 »" width="1182" height="582"><p class="bv-c">${p.slice(0, 4).map(l => `<span>${esc(l)}</span>`).join(' ')}</p></div>
+  <div class="bv-bas"><h1>Cantique Goun</h1><p class="bv-r">Réalisé par<b>${esc(p[4])}</b></p><a class="bv-ok" href="#accueil">Ouvrir le recueil</a></div></div>`;
+}
 function accueil() {
   vue.innerHTML = `<div class="accueil"><div class="larg"><h1>Cantique Goun</h1><p class="sous">Sinsẹnhan Agun Wiwe Kelubu po Selafu po tọn to Gungbe mẹ</p>${champ()}<div id="cadran"></div></div></div><div id="res" hidden></div>`;
   const maj = () => {
@@ -110,7 +115,7 @@ function livre() {
   vue.innerHTML = `<div class="tete"><div class="larg"><h1>Livre</h1></div></div><div class="larg">
   <h2 class="titre">Prières et paroles</h2><ul class="liste">${L.prieres.map(p => `<li><a href="#${p.id}"><span class="t">${esc(p.t)}</span>${p.r ? `<span class="pl">${esc(p.r)}</span>` : ''}</a></li>`).join('')}</ul>
   <h2 class="titre">Ohan kinkan do solfa mẹ</h2><ul class="liste">${PART.map((p, i) => `<li><a href="#solfa-${i + 1}"><span class="t">${esc(p)}</span></a></li>`).join('')}</ul>
-  <h2 class="titre">Airs par mètre</h2><ul class="liste">${L.metres.map((m, i) => `<li><a href="#metre-${i + 1}"><span class="t">${esc(m.t)}</span><span class="pl">${m.e.length}</span></a></li>`).join('')}</ul>${window.ACCES ? `<h2 class="titre">Accès</h2><ul class="liste">${ACCES.invitations ? '<li><a href="#acces"><span class="t">Partager l’accès</span></a></li>' : ''}</ul><button class="lien" data-a="oublier">Verrouiller cet appareil</button>` : ''}<div class="fin"></div></div>`;
+  <h2 class="titre">Airs par mètre</h2><ul class="liste">${L.metres.map((m, i) => `<li><a href="#metre-${i + 1}"><span class="t">${esc(m.t)}</span><span class="pl">${m.e.length}</span></a></li>`).join('')}</ul>${window.ACCES ? `<h2 class="titre">Accès</h2><ul class="liste">${ACCES.invitations ? '<li><a href="#acces"><span class="t">Partager l’accès</span></a></li>' : ''}</ul><button class="lien" data-a="oublier">Verrouiller cet appareil</button>` : ''}<h2 class="titre">À propos</h2><ul class="liste"><li><a href="#bienvenue"><span class="t">Page d’accueil</span></a></li></ul><div class="fin"></div></div>`;
 }
 /* invitations : visibles seulement avec le code du propriétaire */
 function acces() {
@@ -251,17 +256,18 @@ let profondeur = 0, ecran = null, remplace = false, pile = [];
 function route() {
   finProj();
   if (ecran !== null) posListe[ecran] = vue.scrollTop;
-  const h = location.hash.slice(1) || 'accueil', m = h.match(/^([a-z]+)-(\d+)$/);
+  const h = location.hash.slice(1) || 'bienvenue', m = h.match(/^([a-z]+)-(\d+)$/);
   const retour = pile.length > 1 && pile[pile.length - 2] === h;
   if (remplace) pile[pile.length - 1] = h; else if (retour) pile.pop(); else if (pile[pile.length - 1] !== h) pile.push(h);
   remplace = false; profondeur = pile.length - 1;
-  courant = null; document.body.classList.remove('acc'); let onglet = h;
+  courant = null; document.body.classList.remove('acc'); document.body.classList.toggle('bien', h === 'bienvenue'); let onglet = h;
   const pr = L.prieres.find(p => p.id === h);
   if (parId[h]) { chant(parId[h]); onglet = 'chants'; }
   else if (pr) { priere(pr); onglet = 'livre'; }
   else if (m && m[1] === 'sec' && L.sections[m[2] - 1]) { section(m[2] - 1); onglet = 'chants'; }
   else if (m && m[1] === 'metre' && L.metres[m[2] - 1]) { metre(m[2] - 1); onglet = 'livre'; }
   else if (m && m[1] === 'solfa' && PART[m[2] - 1]) { solfa(m[2] - 1); onglet = 'livre'; }
+  else if (h === 'bienvenue') bienvenue();
   else if (h === 'chants') chants(); else if (h === 'programme') programme(); else if (h === 'livre') livre(); else if (h === 'acces' && window.ACCES && ACCES.invitations) { acces(); onglet = 'livre'; }
   else { accueil(); onglet = 'accueil'; }
   document.querySelectorAll('#nav a').forEach(a => { const on = a.hash === '#' + onglet; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });

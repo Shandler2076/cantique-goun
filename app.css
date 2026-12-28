@@ -72,6 +72,26 @@ body.acc #filigrane{display:none}
 #proj .bas .signe{background:none;white-space:nowrap}
 #proj .bas .signe::before,#proj .bas .signe::after{display:none}
 
+/* page d'accueil : toujours claire, à cause du logo */
+body.bien{background:#7d1035}
+body.bien #nav,body.bien #filigrane{display:none}
+body.bien .signe{background:#7d1035;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));box-sizing:content-box}
+.bv{min-height:100%;display:flex;flex-direction:column;text-align:center;background:#fff}
+.bv-haut{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,28px);padding:calc(20px + env(safe-area-inset-top,0px)) 20px 14px}
+.bv-haut img{width:min(86vw,46vh,440px);height:auto}
+.bv-c{font:700 clamp(19px,min(5.6vw,3vh),30px)/1.32 Gentium,serif;color:#2e4787}
+.bv-c span{display:block}
+.bv-c span:last-child{color:#a3172f}
+.bv-bas{position:relative;isolation:isolate;flex:0 0 auto;background:#7d1035;color:#fff;clip-path:polygon(0 72px,50% 0,100% 72px,100% 100%,0 100%);padding:clamp(76px,12vh,108px) 20px clamp(14px,3vh,28px);display:flex;flex-direction:column;align-items:center}
+.bv-bas::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:34px;bottom:0;background:var(--portrait) center/contain no-repeat;filter:grayscale(1);opacity:.15}
+.bv-bas h1{font:700 clamp(42px,min(13vw,8vh),76px)/1 Gentium,serif}
+.bv-r{color:#f3c9d6;font-size:15px;margin-top:14px}
+.bv-r b{display:block;color:#fff;font:700 21px/1.3 Gentium,serif}
+.bv-ok{display:flex;align-items:center;justify-content:center;width:100%;max-width:340px;min-height:54px;margin-top:clamp(16px,3.4vh,30px);border-radius:10px;background:#ffc933;color:#3a0716;font-weight:700;font-size:18px}
+.bv-ok:active{background:#fff}
+@media (max-height:620px){.bv-haut{padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:8px}.bv-haut img{width:min(74vw,40vh)}.bv-r{margin-top:8px}.bv-bas{padding-top:70px;padding-bottom:10px}.bv-ok{min-height:50px;margin-top:12px}}
+@media (orientation:landscape) and (max-height:520px){.bv{flex-direction:row}.bv-haut,.bv-bas{flex:1 1 50%}.bv-haut img{width:min(38vw,56vh)}.bv-c{font-size:17px}.bv-bas{justify-content:center;clip-path:polygon(48px 0,100% 0,100% 100%,48px 100%,0 50%);padding:14px 20px 14px 60px}}
+
 /* listes */
 .liste{list-style:none;margin:0;padding:0}
 .liste li{border-bottom:1px solid var(--trait);display:flex;align-items:center}
