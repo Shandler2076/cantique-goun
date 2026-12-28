@@ -1,2 +1,3 @@
 User-agent: *
+Allow: /cantique-goun/confidentialite.html
 Disallow: /
