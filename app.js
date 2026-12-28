@@ -128,12 +128,11 @@ function solfa(i) {
 }
 
 function couplets(v) {
-  const num = v.some(x => x.n); let dernier = null;
-  return v.map((x, k) => {
+  const num = v.some(x => x.n);
+  return v.map(x => {
     const p = (x.l || []).map(l => `<p>${esc(l)}</p>`).join('');
     if (x.h) return `<h2 class="sst">${esc(x.h)}</h2>`;
-    if (x.c) { dernier = k; return `<div class="st ref-r"><strong>Obẹ́jì</strong>${p}</div>`; }
-    if (x.r) return `<button class="st ref-r" data-a="refrain" data-v="${dernier}"><strong>Obẹ́jì</strong> ${esc(x.l[0])} …</button>`;
+    if (x.c) return `<div class="st ref-r"><strong>Obẹ́jì</strong>${p}</div>`;
     return `<div class="st ${num ? '' : 'sans'}"><i>${x.n || ''}</i><div>${p}</div></div>`;
   }).join('');
 }
@@ -155,7 +154,7 @@ function priere(p) {
 }
 
 /* --- texte à partager --- */
-const paroles = c => `${nom(c)}. ${c.t}\n\n` + c.v.map(x => x.h ? x.h : (x.n ? x.n + '. ' : x.c || x.r ? 'Obẹ́jì : ' : '') + x.l.join('\n') + (x.r ? '…' : '')).join('\n\n') + '\n\nNiṣẹ.';
+const paroles = c => `${nom(c)}. ${c.t}\n\n` + c.v.map(x => x.h ? x.h : (x.n ? x.n + '. ' : x.c ? 'Obẹ́jì : ' : '') + x.l.join('\n')).join('\n\n') + '\n\nNiṣẹ.';
 function partager(t) {
   if (APP) return APP.partager(t);
   if (window.ACCES && navigator.share) return navigator.share({text: t}).catch(() => {});
@@ -171,18 +170,7 @@ function toast(m, annuler) {
 /* --- projection couplet par couplet --- */
 let pages = [], pg = 0;
 function projeter(c) {
-  pages = []; let ref = null; const aRappel = c.v.some(x => x.r), nc = c.v.filter(x => x.c).length;
-  c.v.forEach((x, k) => {
-    if (x.h) return;
-    if (x.c) { ref = x; pages.push(x); }
-    else if (x.r) pages.push(ref || {c: 1, l: x.l});
-    else {
-      pages.push(x);
-      // refrain unique imprimé une seule fois : on le redonne après chaque couplet
-      const s = c.v[k + 1];
-      if (ref && nc === 1 && !aRappel && x.n && !(s && (s.c || s.r))) pages.push(ref);
-    }
-  });
+  pages = c.v.filter(x => !x.h);
   pg = 0; $('#toast').className = ''; $('#proj').hidden = false; page();
   if (APP) APP.pleinEcran(true); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
 }
@@ -229,7 +217,6 @@ const A = {
   oter: v => { const av = prog.slice(); prog.splice(+v, 1); majProg(); toast('Chant retiré', () => { prog = av; majProg(); }); },
   vider: () => { const av = prog; prog = []; majProg(); toast('Programme vidé', () => { prog = av; majProg(); }); },
   partprog: () => partager('Programme du culte\n\n' + prog.map(i => parId[i]).filter(Boolean).map((c, k) => `${k + 1}. ${nom(c)}, ${c.t}`).join('\n')),
-  refrain: (v, b) => { const x = courant.v[+v]; if (!x) return; const d = document.createElement('div'); d.className = 'st ref-r'; d.innerHTML = '<strong>Obẹ́jì</strong>' + x.l.map(l => `<p>${esc(l)}</p>`).join(''); b.replaceWith(d); },
   oublier: () => { if (oubli) ACCES.oublier(); else { oubli = true; toast('Touchez encore pour verrouiller. Il faudra retaper le code.'); setTimeout(() => oubli = false, 4000); } },
   inviter: v => {
     const c = ACCES.invitations[+v], i = $('#inv-' + v);
